@@ -1,28 +1,25 @@
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceDot, ResponsiveContainer } from 'recharts'
-import { detectAnomalies } from '../hooks/useAnomalyFlag.js'
-import { format } from 'date-fns'
+import React, { useEffect } from 'react';
+import {
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid
+} from 'recharts';
 
-export default function TelemetryChart({ data = [], keyName = 'voltage' }) {
-  if (!Array.isArray(data) || data.length === 0) {
-    return <div style={{ width: '100%', height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ddd' }}>No telemetry</div>
-  }
-  const anomalies = detectAnomalies(data, keyName)
-  const dots = anomalies.filter(a => a.isAnomaly)
-  const chartData = data.map(d => ({ ...d, tsLabel: format(new Date(d.timestamp), 'HH:mm') }))
+export default function TelemetryChart({ data = [], yKey = 'voltage', height = 260 }) {
+  useEffect(() => {
+    const t = setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
-    <div style={{ width: '100%', height: 300 }}>
-      <ResponsiveContainer>
-        <LineChart data={chartData} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
+    <div style={{ width: '100%', minHeight: height, display: 'block' }}>
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} >
+        <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="tsLabel" />
+          <XAxis dataKey="timestamp" tickFormatter={(t) => new Date(t).toLocaleTimeString()} />
           <YAxis />
-          <Tooltip />
-          <Line type="monotone" dataKey={keyName} stroke="#1976d2" dot={false} />
-          {dots.map((a, idx) => (
-            <ReferenceDot key={idx} x={chartData[a.i]?.tsLabel} y={chartData[a.i]?.[keyName]} r={5} fill="#d32f2f" />
-          ))}
+          <Tooltip labelFormatter={(l) => new Date(l).toLocaleString()} />
+          <Line type="monotone" dataKey={yKey} stroke="#00c853" dot={false} strokeWidth={2} />
         </LineChart>
       </ResponsiveContainer>
     </div>
-  )
+  );
 }
