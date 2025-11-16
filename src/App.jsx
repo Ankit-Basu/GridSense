@@ -1,4 +1,5 @@
 // src/App.jsx
+// src/App.jsx
 import React from 'react';
 import Dashboard from './pages/Dashboard';
 export default function App(){
