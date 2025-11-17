@@ -1,9 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, LineChart, Line, ResponsiveContainer, CartesianGrid, Tooltip } from 'recharts';
 import dashboardData from '../mocks/dashboard.json';
-const RealtimeHeatmap = React.lazy(() => import('./RealtimeHeatmap.jsx'));
-const AIInsightsPanel = React.lazy(() => import('./AIInsightsPanel.jsx'));
-import ErrorBoundary from './ErrorBoundary.jsx';
+// Removed AI Insights and Heatmap from Dashboard per request
 
 // Custom dark-themed tooltip
 const CustomTooltip = ({ active, payload, label }) => {
@@ -592,13 +590,6 @@ const DashboardContent = () => {
 
   return (
     <div style={{ padding: '32px', backgroundColor: '#0f172a', minHeight: '100vh' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px', marginBottom: '24px' }}>
-        <React.Suspense fallback={<div className="glass-light" style={{ padding: 16, borderRadius: 12 }}></div>}>
-          <ErrorBoundary fallback={<div className="glass-light" style={{ padding: 16, borderRadius: 12 }}></div>}>
-            <AIInsightsPanel />
-          </ErrorBoundary>
-        </React.Suspense>
-      </div>
       {/* Time Range Selector */}
       <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'center' }}>
         <div style={{ 
