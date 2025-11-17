@@ -9,5 +9,6 @@ export const postFeedback = async (payload) => (await api.post('/feedback', payl
 export const generateReport = async (range, format, email) => (await api.post('/reports/generate', { range, format, email })).data;
 export const getReportStatus = async (jobId) => (await api.get(`/reports/status/${jobId}`)).data;
 export const postMLAnalyze = async (payload) => (await api.post('/ml/analyze', payload)).data;
+export const listReports = async () => (await api.get('/reports/list')).data;
 
 export default api;

@@ -1,29 +1,31 @@
 import { io } from 'socket.io-client';
 
-const url = (import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_REACT_APP_SOCKET_URL || process.env.REACT_APP_SOCKET_URL || '');
-let socket;
+const base = (import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_REACT_APP_SOCKET_URL || process.env.REACT_APP_SOCKET_URL || '');
+let baseSocket;
+let telemetryNs;
 
 export const connect = () => {
-  if (!socket) socket = io(url || '/', { transports: ['websocket'] });
-  return socket;
+  if (!baseSocket) baseSocket = io(base || '/', { transports: ['websocket'] });
+  return baseSocket;
 };
 
 export const disconnect = () => {
-  if (socket) socket.disconnect();
-  socket = null;
+  if (telemetryNs) telemetryNs.disconnect();
+  telemetryNs = null;
+  if (baseSocket) baseSocket.disconnect();
+  baseSocket = null;
 };
 
 export const onTelemetry = (fn) => {
-  connect();
-  const ns = io((url || '/') + '/telemetry');
-  ns.on('telemetry', fn);
-  return () => ns.off('telemetry', fn);
+  if (!telemetryNs) telemetryNs = io((base || '/') + '/telemetry', { transports: ['websocket'] });
+  telemetryNs.on('telemetry', fn);
+  return () => telemetryNs && telemetryNs.off('telemetry', fn);
 };
 
 export const onPositionUpdate = (fn) => {
   connect();
-  socket.on('position:update', fn);
-  return () => socket.off('position:update', fn);
+  baseSocket.on('position:update', fn);
+  return () => baseSocket && baseSocket.off('position:update', fn);
 };
 
 export default { connect, disconnect, onTelemetry, onPositionUpdate };

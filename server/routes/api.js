@@ -72,6 +72,28 @@ router.get('/reports/status/:jobId', (req, res) => {
   res.json({ status: 'queued' });
 });
 
+// Schedule recurring reports (dev: simulate immediate run)
+router.post('/reports/schedule', async (req, res) => {
+  const { cron = '0 8 * * *', format = 'pdf', email } = req.body || {};
+  // In dev, just acknowledge; production would add a repeatable BullMQ job
+  res.json({ scheduled: true, cron, format, email });
+});
+
+// List available reports
+router.get('/reports/list', (req, res) => {
+  const dir = req.app.locals.REPORTS_DIR;
+  try {
+    const names = fs.readdirSync(dir);
+    const files = names.map((name) => {
+      const stat = fs.statSync(path.join(dir, name));
+      return { name, size: stat.size, mtime: stat.mtimeMs };
+    });
+    res.json({ files });
+  } catch (e) {
+    res.json({ files: [] });
+  }
+});
+
 // ML Analyze (mock)
 router.post('/ml/analyze', async (req, res) => {
   const telemetry = req.body?.points || [];

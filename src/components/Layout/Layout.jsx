@@ -19,6 +19,10 @@ export default function Layout({ title, children }) {
             <span className="nav-icon">⊞</span>
             Dashboard
           </Link>
+          <Link to="/heatmap" className={isActive('/heatmap') ? 'active' : ''}>
+            <span className="nav-icon">🗺️</span>
+            Heatmap
+          </Link>
           <Link to="/cost" className={isActive('/cost') ? 'active' : ''}>
             <span className="nav-icon">📄</span>
             Cost
@@ -34,6 +38,10 @@ export default function Layout({ title, children }) {
           <Link to="/emissions" className={isActive('/emissions') ? 'active' : ''}>
             <span className="nav-icon">☁️</span>
             Emissions
+          </Link>
+          <Link to="/reports" className={isActive('/reports') ? 'active' : ''}>
+            <span className="nav-icon">⬇️</span>
+            Reports
           </Link>
         </nav>
       </aside>

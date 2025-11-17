@@ -12,6 +12,8 @@ import About from './pages/About';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import PositionDetail from './pages/PositionDetail';
+import Heatmap from './pages/Heatmap';
+import Reports from './pages/Reports';
 import './index.css';
 
 // API Keys from environment variables
@@ -27,6 +29,11 @@ export default function App() {
         <Route path="/dashboard" element={
           <Layout title="Dashboard">
             <DashboardContent />
+          </Layout>
+        } />
+        <Route path="/heatmap" element={
+          <Layout title="Heatmap">
+            <Heatmap />
           </Layout>
         } />
         <Route path="/cost" element={
@@ -55,6 +62,11 @@ export default function App() {
         <Route path="/positions/:id" element={
           <Layout title="Position Detail">
             <PositionDetail />
+          </Layout>
+        } />
+        <Route path="/reports" element={
+          <Layout title="Reports">
+            <Reports />
           </Layout>
         } />
       </Routes>
