@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, LineChart, Line, ResponsiveContainer, CartesianGrid, Tooltip } from 'recharts';
 import dashboardData from '../mocks/dashboard.json';
+import RealtimeHeatmap from './RealtimeHeatmap.jsx';
+import AIInsightsPanel from './AIInsightsPanel.jsx';
 
 // Custom dark-themed tooltip
 const CustomTooltip = ({ active, payload, label }) => {
@@ -67,10 +69,10 @@ const CustomPieTooltip = ({ active, payload }) => {
 };
 
 // Cost Predicted Donut Chart
-const CostPredictedChart = ({ data: d }) => {
+const CostPredictedChart = () => {
   const data = [
-    { name: 'Electricity', value: d.costPredicted.electricity },
-    { name: 'Gas', value: d.costPredicted.gas }
+    { name: 'Electricity', value: dashboardData.costPredicted.electricity },
+    { name: 'Gas', value: dashboardData.costPredicted.gas }
   ];
   const COLORS = ['#10b981', '#f59e0b'];
   
@@ -105,7 +107,7 @@ const CostPredictedChart = ({ data: d }) => {
         color: 'white'
       }}>
         <div style={{ fontSize: '11px', opacity: 0.7, marginBottom: '2px' }}>Total</div>
-        <div style={{ fontSize: '26px', fontWeight: '700', letterSpacing: '-0.5px' }}>₹{d.costPredicted.total}</div>
+        <div style={{ fontSize: '26px', fontWeight: '700', letterSpacing: '-0.5px' }}>₹{dashboardData.costPredicted.total}</div>
       </div>
       <div style={{ 
         position: 'absolute', 
@@ -133,11 +135,31 @@ const CostPredictedChart = ({ data: d }) => {
 };
 
 // Change in Cost Bar Chart
-const ChangeInCostChart = () => {
-  const data = [
-    { name: 'Oct', value: 203, label: '₹203' },
-    { name: 'Nov', value: 214, label: '₹214' }
-  ];
+const ChangeInCostChart = ({ selectedPeriod }) => {
+  let data = [];
+  if (selectedPeriod === 'TODAY') {
+    const prev = dashboardData.changeInCost.yesterday;
+    const curr = dashboardData.changeInCost.today;
+    data = [
+      { name: 'Yesterday', value: Math.round(prev), label: `₹${Math.round(prev)}` },
+      { name: 'Today', value: Math.round(curr), label: `₹${Math.round(curr)}` }
+    ];
+  } else if (selectedPeriod === 'MONTH') {
+    const curr = dashboardData.costPredicted.total;
+    const prev = Math.round(curr * 1.12);
+    data = [
+      { name: 'Last Month', value: Math.round(prev), label: `₹${Math.round(prev)}` },
+      { name: 'This Month', value: Math.round(curr), label: `₹${Math.round(curr)}` }
+    ];
+  } else {
+    const month = dashboardData.costPredicted.total;
+    const curr = Math.round(month * 12);
+    const prev = Math.round(curr * 1.05);
+    data = [
+      { name: 'Last Year', value: prev, label: `₹${prev}` },
+      { name: 'This Year', value: curr, label: `₹${curr}` }
+    ];
+  }
   
   return (
     <div style={{ height: '160px', position: 'relative' }}>
@@ -153,7 +175,7 @@ const ChangeInCostChart = () => {
         borderRadius: '4px',
         zIndex: 10
       }}>
-        ₹203
+        {data[0].label}
       </div>
       <div style={{ 
         position: 'absolute', 
@@ -167,10 +189,10 @@ const ChangeInCostChart = () => {
         borderRadius: '4px',
         zIndex: 10
       }}>
-        ₹214
+        {data[1].label}
       </div>
       <ResponsiveContainer width="100%" height={160}>
-        <BarChart data={data} margin={{ top: 30, right: 10, left: 10, bottom: 30 }}>
+          <BarChart data={data} margin={{ top: 30, right: 10, left: 10, bottom: 30 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.15)" />
           <XAxis 
             dataKey="name" 
@@ -221,7 +243,7 @@ const ChangeInCostChart = () => {
 };
 
 // Usage Estimate Line Chart
-const UsageEstimateChart = ({ data: d }) => {
+const UsageEstimateChart = () => {
   const data = [
     { name: '0h', value: 8 },
     { name: '4h', value: 9 },
@@ -245,7 +267,7 @@ const UsageEstimateChart = ({ data: d }) => {
         borderRadius: '6px',
         zIndex: 10
       }}>
-        Till Now: {d.usageEstimate.tillNow} kWh
+        Till Now: {dashboardData.usageEstimate.tillNow} kWh
       </div>
       <div style={{ 
         position: 'absolute', 
@@ -258,7 +280,7 @@ const UsageEstimateChart = ({ data: d }) => {
         borderRadius: '6px',
         zIndex: 10
       }}>
-        Predicted: {d.usageEstimate.predicted} kWh
+        Predicted: {dashboardData.usageEstimate.predicted} kWh
       </div>
       <ResponsiveContainer width="100%" height={160}>
         <LineChart data={data} margin={{ top: 30, right: 10, left: 10, bottom: 10 }}>
@@ -536,7 +558,7 @@ const DashboardContent = () => {
   
   // Mock data filtering based on selected period
   const getFilteredData = () => {
-    const baseData = JSON.parse(JSON.stringify(dashboardData));
+    const baseData = { ...dashboardData };
     
     if (selectedPeriod === 'TODAY') {
       // Simulate today's data with higher values
@@ -554,10 +576,14 @@ const DashboardContent = () => {
   
   const filteredData = getFilteredData();
   
+  // Update the mock data reference for child components
+  const originalData = dashboardData;
+  Object.assign(dashboardData, filteredData);
+  
   const cards = [
-    { title: 'COST PREDICTED', component: <CostPredictedChart data={filteredData} />, height: '240px', accent: '#00c853' },
-    { title: 'CHANGE IN COST', component: <ChangeInCostChart />, height: '240px', accent: '#00c853' },
-    { title: 'USAGE ESTIMATE', component: <UsageEstimateChart data={filteredData} />, height: '240px', accent: '#e6526d' },
+    { title: 'COST PREDICTED', component: <CostPredictedChart />, height: '240px', accent: '#00c853' },
+    { title: 'CHANGE IN COST', component: <ChangeInCostChart selectedPeriod={selectedPeriod} />, height: '240px', accent: '#00c853' },
+    { title: 'USAGE ESTIMATE', component: <UsageEstimateChart />, height: '240px', accent: '#e6526d' },
     { title: 'ACTIVE APPLIANCES', component: <ActiveAppliances />, height: '240px', accent: '#ffd600' },
     { title: 'ENERGY INTENSITY', component: <EnergyIntensity />, height: '240px', accent: '#00c853' },
     { title: 'CARBON FOOTPRINT', component: <CarbonFootprint />, height: '240px', accent: '#ff6b6b' }
@@ -565,6 +591,16 @@ const DashboardContent = () => {
 
   return (
     <div style={{ padding: '32px', backgroundColor: '#0f172a', minHeight: '100vh' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '24px' }}>
+        <div className="glass-card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px' }}>
+            <div className="status-dot"></div>
+            <h2 className="card-title">Realtime Heatmap</h2>
+          </div>
+          <RealtimeHeatmap />
+        </div>
+        <AIInsightsPanel />
+      </div>
       {/* Time Range Selector */}
       <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'center' }}>
         <div style={{ 

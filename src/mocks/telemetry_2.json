@@ -1,7 +1,0 @@
-[
-  { "positionId": 2, "timestamp": "2025-11-16T08:00:00Z", "voltage": 229, "current": 9.8, "temperature": 35 },
-  { "positionId": 2, "timestamp": "2025-11-16T08:05:00Z", "voltage": 232, "current": 10.0, "temperature": 35.1 },
-  { "positionId": 2, "timestamp": "2025-11-16T08:10:00Z", "voltage": 210, "current": 9.5, "temperature": 34.8 },
-  { "positionId": 2, "timestamp": "2025-11-16T08:15:00Z", "voltage": 236, "current": 10.2, "temperature": 35.3 },
-  { "positionId": 2, "timestamp": "2025-11-16T08:20:00Z", "voltage": 238, "current": 10.1, "temperature": 35.2 }
-]
