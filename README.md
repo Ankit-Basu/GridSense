@@ -1,76 +1,109 @@
-# Power Supply Dashboard
+# ⚡ GridSense Power Supply Dashboard
 
-A modern energy monitoring dashboard built with React, Vite, and legacy UI integration.
+GridSense is a futuristic, immersive power supply monitoring dashboard designed for visualizing real-time grid telemetry, asset status, and energy analytics. It bridges the gap between physical infrastructure and digital twins using high-fidelity 3D models and interactive data visualization.
 
-## Environment Variables
+## 🌟 Key Features
 
-Create a `.env` file in the root directory with the following variables:
+### 🖥️ Immersive 3D Experience
 
-```env
-REACT_APP_API_URL=http://localhost:3001/api
-REACT_APP_SOCKET_URL=ws://localhost:3001
-```
+- **Parallax Hero Section**: Full-screen 3D background layout using `react-three-fiber` and `drei`.
+- **Digital Twin Integration**: Live monitoring of physical assets (Substations, Electrical Panels) with real-time 3D visualization.
+- **Interactive Models**: Rotate, zoom, and inspect assets like the 'Electrical Panel 01' and 'Grid Facility'.
 
-If these variables are not set, the app will automatically fall back to mock data for demonstration purposes.
+### 🔐 Robust Authentication
 
-## Available Scripts
+- **Hybrid Auth**: Powered by **Firebase Auth** (Google/Email) and synced with **MongoDB** for persistent user profiles.
+- **Secure Handling**: Protected routes ensuring unauthorized users cannot access sensitive telemetry.
 
-- `npm run dev` - Start the development server (Vite)
-- `npm run build` - Build for production
-- `npm run preview` - Preview the production build
+### 📧 Automated Notifications
 
-## Features
+- **Nodemailer Integration**:
+  - 📩 **Welcome Emails**: Sent automatically upon new user signup.
+  - 🚨 **Security Alerts**: Immediate email notification upon new device login.
+- **Professional Templates**: HTML-rich email templates matching the application's tech aesthetic.
 
-- **Legacy UI Integration**: Seamlessly integrated legacy dashboard components with modern React
-- **Real-time Charts**: Interactive charts using Recharts with proper sizing and responsive design
-- **Mock Data Fallback**: Automatic fallback to mock data when backend is unavailable
-- **Responsive Design**: Mobile-friendly layout with adaptive grid system
-- **Energy Monitoring**: Cost tracking, usage estimates, appliance monitoring, and carbon footprint
+### 📊 Real-Time Telemetry
 
-## Project Structure
+- **Live Terminal**: A 'Unix-style' rolling log terminal displaying simulated grid events (Arc Faults, Voltage Sags, Breaker Trips).
+- **Socket.io Updates**: (Planned) Real-time push logic for global grid status updates.
 
-```
-src/
-├── components/          # React components
-│   ├── DashboardContent.jsx  # Main dashboard with charts
-│   └── TelemetryChart.jsx    # Reusable chart component
-├── pages/               # Page components
-├── services/            # API services with fallback
-├── ui/legacy/           # Legacy UI components and styles
-├── mocks/               # Mock data files
-└── main.jsx            # Entry point
-```
+## 🛠️ Tech Stack
 
-## Legacy UI Components
+- **Frontend**: React, Vite, Tailwind CSS, Three.js (@react-three/fiber).
+- **Backend**: Node.js, Express.
+- **Database**: MongoDB (Atlas) + Firebase Auth.
+- **Email**: Nodemailer (SMTP/Gmail).
+- **Deployment**: Configured for Vercel/Render (Frontend/Backend).
 
-The project includes legacy UI components that have been safely integrated:
-- `src/ui/legacy/Layout.jsx` - Main layout component with sidebar
-- `src/ui/legacy/app.css` - Legacy application styles
-- `src/ui/legacy/layout.css` - Layout-specific styles
+## 🚀 Getting Started
 
-## Chart Sizing Fix
+### 1. Prerequisites
 
-The Recharts "width(-1)/height(-1)" error has been resolved by:
-- Ensuring parent containers have proper pixel heights
-- Dispatching resize events after component mount
-- Using ResponsiveContainer with proper minWidth/minHeight props
+- Node.js (v18+)
+- MongoDB Atlas Cluster
+- Firebase Project
+- Gmail Account (for SMTP)
 
-## API Endpoints
+### 2. Installation
 
-When backend is available, the following endpoints are expected:
-- `GET /api/positions` - Get position data
-- `GET /api/dashboard` - Get dashboard summary data
-- `GET /api/telemetry` - Get telemetry/time-series data
+\`\`\`bash
 
-## Development
+# Clone the repository
 
-The development server runs on `http://localhost:5173/` by default.
+git clone https://github.com/Ankit-Basu/GridSense.git
+cd GridSense
 
-To test with backend:
-1. Set `REACT_APP_API_URL` in your `.env` file
-2. Ensure your backend server is running
-3. Restart the dev server
+# Install dependencies
 
-To test with mock data:
-1. Simply run `npm run dev` without setting API variables
-2. The app will automatically use mock data from `src/mocks/`
+npm install
+\`\`\`
+
+### 3. Environment Configuration
+
+Create a `.env` file in the root directory (refer to `.env.example` if available).
+
+\`\`\`env
+
+# Frontend Keys (Vite)
+
+VITE_FIREBASE_API_KEY=your_firebase_key
+VITE_NREL_API_KEY=your_nrel_key
+VITE_API_URL=http://localhost:5000/api
+
+# Backend Keys
+
+MONGODB_URI=your_mongodb_connection_string
+
+# Email Configuration (Nodemailer)
+
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_app_password
+\`\`\`
+
+### 4. Running the App
+
+The project uses a unified start command or separate runners:
+
+\`\`\`bash
+
+# Run both Frontend (Vite) and Backend (Express)
+
+npm run dev
+npm run server
+\`\`\`
+
+Visit `http://localhost:5173` to verify the application.
+
+## 📧 Email Setup Guide
+
+1. Enable 2-Factor Authentication on your Google Account.
+2. Generate an **App Password** (Search "App Passwords" in Google Account Security).
+3. Paste the generated password into `EMAIL_PASS` in your `.env`.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please fork the repository and submit a pull request.
+
+## 📄 License
+
+MIT License.
