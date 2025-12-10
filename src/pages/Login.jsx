@@ -1,24 +1,182 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  sendPasswordResetEmail,
+} from "firebase/auth";
+import { auth, googleProvider } from "../firebase";
+import "./Auth.css";
 
 export default function Login() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: '', password: '' });
-  const submit = (e) => { e.preventDefault(); navigate('/dashboard'); };
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await signInWithEmailAndPassword(auth, form.email, form.password);
+      navigate("/dashboard");
+    } catch (err) {
+      setError("Failed to login. Please check your credentials.");
+      console.error(err);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      console.log("Step 1: Starting Google Login...");
+      const result = await signInWithPopup(auth, googleProvider);
+      console.log("Step 2: Firebase Success! UID:", result.user.uid);
+
+      // Sync to MongoDB
+      try {
+        console.log("🚀 FRONTEND SENDING UID:", result.user.uid);
+        const response = await fetch("http://localhost:5000/api/sync-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uid: result.user.uid,
+            email: result.user.email,
+            name: result.user.displayName,
+          }),
+        });
+
+        console.log("Step 4: Backend responded with status:", response.status);
+        const data = await response.json();
+        console.log("Step 5: Backend Response Body:", data);
+
+        if (!response.ok) {
+          throw new Error(data.error || "Backend error");
+        }
+      } catch (err) {
+        console.error("❌ BACKEND SYNC ERROR:", err);
+        // We continue anyway so the user can at least use the app
+      }
+
+      navigate("/dashboard");
+    } catch (err) {
+      setError("Google Sign-In failed.");
+      console.error("Auth Error:", err);
+    }
+  };
+
+  const handleOverlayClick = (e) => {
+    if (e.target.classList.contains("auth-container")) {
+      navigate("/");
+    }
+  };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', padding: '32px' }}>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ color: 'white', fontSize: 28, fontWeight: 700 }}>Login</div>
-        <Link to="/" className="glass-light" style={{ padding: '8px 12px', borderRadius: 12, color: 'white', textDecoration: 'none' }}>Home</Link>
+    <div className="auth-container" onClick={handleOverlayClick}>
+      <div className="bg-grid-pattern"></div>
+
+      <div className="back-link-wrapper">
+        <Link to="/" className="back-link">
+          <i className="fas fa-arrow-left"></i> Back to Home
+        </Link>
       </div>
-      <div className="glass" style={{ padding: 24, borderRadius: 16, maxWidth: 480, margin: '0 auto' }}>
-        <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
-          <input value={form.email} onChange={(e)=>setForm({ ...form, email: e.target.value })} placeholder="Email" type="email" style={{ padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'white' }} />
-          <input value={form.password} onChange={(e)=>setForm({ ...form, password: e.target.value })} placeholder="Password" type="password" style={{ padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'white' }} />
-          <button type="submit" className="glass" style={{ padding: '12px', borderRadius: '12px', border: 'none', color: 'white', cursor: 'pointer' }}>Login</button>
+
+      <div className="auth-card">
+        <div className="auth-header">
+          <Link to="/" className="auth-logo">
+            <i className="fas fa-bolt"></i>
+            <span className="logo-text" style={{ color: "white" }}>
+              GRIDSENSE
+            </span>
+          </Link>
+          <h2 className="auth-title">Welcome Back</h2>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              color: "#ff4d4d",
+              textAlign: "center",
+              marginBottom: "10px",
+              fontSize: "0.9rem",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={submit} className="auth-form">
+          <div className="input-group">
+            <i className="fas fa-envelope input-icon"></i>
+            <input
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="Email Address"
+              type="email"
+              required
+            />
+          </div>
+          <div className="input-group">
+            <i className="fas fa-lock input-icon"></i>
+            <input
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="Password"
+              type="password"
+              required
+            />
+          </div>
+          <button type="submit" className="auth-btn-primary">
+            LOGIN
+          </button>
         </form>
-        <div style={{ marginTop: 12, color: 'var(--text-secondary)', fontSize: 12 }}>New here? <Link to="/signup" style={{ color: 'white', textDecoration: 'none' }}>Create an account</Link></div>
+
+        <div className="auth-divider">Or continue with</div>
+
+        <div className="social-buttons" style={{ flexDirection: "column" }}>
+          <button
+            className="social-btn"
+            onClick={handleGoogleLogin}
+            style={{
+              width: "100%",
+              justifyContent: "center",
+              borderColor: "rgba(255,255,255,0.3)",
+            }}
+          >
+            <i className="fab fa-google google-icon"></i> Sign in with Google
+          </button>
+        </div>
+
+        <div className="auth-footer">
+          <button
+            onClick={async () => {
+              if (!form.email) {
+                setError("Please enter your email to reset password.");
+                return;
+              }
+              try {
+                await sendPasswordResetEmail(auth, form.email);
+                alert("Password reset email sent! Check your inbox.");
+              } catch (err) {
+                setError("Failed to send reset email. " + err.message);
+              }
+            }}
+            style={{
+              background: "none",
+              border: "none",
+              padding: 0,
+              font: "inherit",
+              display: "block",
+              width: "100%",
+              marginBottom: "8px",
+              color: "rgba(255,255,255,0.4)",
+              fontWeight: "400",
+              cursor: "pointer",
+              textDecoration: "underline",
+            }}
+          >
+            Forgot Password?
+          </button>
+          Dont have an account? <Link to="/signup">Sign Up</Link>
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 {
   "costPredicted": {
-    "total": 6.2,
-    "electricity": 4.1,
-    "gas": 2.1
+    "total": 185.5,
+    "electricity": 120.4,
+    "gas": 65.1
   },
   "changeInCost": {
     "yesterday": 7.3,

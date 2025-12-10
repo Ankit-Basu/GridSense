@@ -1,23 +1,45 @@
-import express from 'express';
-import fs from 'fs';
-import path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import express from "express";
+import fs from "fs";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
+import User from "../models/User.js";
 
 const router = express.Router();
 
 const positionsMock = [
-  { id: 'P-001', name: 'Transformer-1', lat: 28.6139, lon: 77.2090, health: 0.92, complaints: 1 },
-  { id: 'P-002', name: 'Feeder-2', lat: 19.0760, lon: 72.8777, health: 0.78, complaints: 2 },
-  { id: 'P-003', name: 'Substation-3', lat: 13.0827, lon: 80.2707, health: 0.65, complaints: 3 }
+  {
+    id: "P-001",
+    name: "Transformer-1",
+    lat: 28.6139,
+    lon: 77.209,
+    health: 0.92,
+    complaints: 1,
+  },
+  {
+    id: "P-002",
+    name: "Feeder-2",
+    lat: 19.076,
+    lon: 72.8777,
+    health: 0.78,
+    complaints: 2,
+  },
+  {
+    id: "P-003",
+    name: "Substation-3",
+    lat: 13.0827,
+    lon: 80.2707,
+    health: 0.65,
+    complaints: 3,
+  },
 ];
 
 // GET /api/positions
-router.get('/positions', (req, res) => {
+router.get("/positions", (req, res) => {
   res.json(positionsMock);
 });
 
 // GET /api/positions/:id/telemetry
-router.get('/positions/:id/telemetry', (req, res) => {
+router.get("/positions/:id/telemetry", (req, res) => {
   const { id } = req.params;
   const { from, to, agg } = req.query;
   const now = Date.now();
@@ -28,59 +50,88 @@ router.get('/positions/:id/telemetry', (req, res) => {
     timestamp: start + ((end - start) * i) / 200,
     voltage: 200 + Math.random() * 40,
     current: 8 + Math.random() * 4,
-    status: Math.random() < 0.05 ? 'CRITICAL' : Math.random() < 0.2 ? 'WARNING' : 'OK'
+    status:
+      Math.random() < 0.05
+        ? "CRITICAL"
+        : Math.random() < 0.2
+        ? "WARNING"
+        : "OK",
   }));
-  res.json({ points, agg: agg || 'none' });
+  res.json({ points, agg: agg || "none" });
 });
 
 // POST /api/feedback
-router.post('/feedback', (req, res) => {
+router.post("/feedback", (req, res) => {
   const { positionId, message } = req.body || {};
-  const pos = positionsMock.find(p => p.id === positionId);
+  const pos = positionsMock.find((p) => p.id === positionId);
   if (pos) pos.complaints = (pos.complaints || 0) + 1;
   const summary = { positionId, message, complaints: pos?.complaints || 0 };
-  req.app.locals.io.emit('position:update', summary);
+  req.app.locals.io.emit("position:update", summary);
   res.json({ ok: true, summary });
 });
 
 // Reports
 const inMemoryJobs = new Map();
 
-router.post('/reports/generate', async (req, res) => {
-  const { range = {}, format = 'pdf', email } = req.body || {};
+router.post("/reports/generate", async (req, res) => {
+  const { range = {}, format = "pdf", email } = req.body || {};
   const jobId = uuidv4();
   const queue = req.app.locals.reportQueue;
   if (queue) {
-    await queue.add('generate', { range, format, email, jobId }, { jobId });
+    await queue.add("generate", { range, format, email, jobId }, { jobId });
   } else {
     // Fallback: generate immediately
-    inMemoryJobs.set(jobId, { status: 'processing' });
-    const { default: { generateReportImmediate } } = await import('../jobs/reportProcessor.js');
-    generateReportImmediate({ range, format, email, jobId, REPORTS_DIR: req.app.locals.REPORTS_DIR })
-      .then(filePath => inMemoryJobs.set(jobId, { status: 'done', url: `/reports/${path.basename(filePath)}` }))
-      .catch(err => inMemoryJobs.set(jobId, { status: 'error', error: String(err) }));
+    inMemoryJobs.set(jobId, { status: "processing" });
+    try {
+      const reportModule = await import("../jobs/reportProcessor.js");
+      const filePath = await reportModule.generateReportImmediate({
+        range,
+        format,
+        REPORTS_DIR: req.app.locals.REPORTS_DIR,
+      });
+      inMemoryJobs.set(jobId, {
+        status: "done",
+        url: `/reports/${path.basename(filePath)}`,
+      });
+
+      // Send email if provided
+      if (email) {
+        reportModule
+          .sendEmailWithAttachment(email, filePath)
+          .catch(console.error);
+      }
+    } catch (err) {
+      console.error("Report generation error details:");
+      console.error("Error name:", err.name);
+      console.error("Error message:", err.message);
+      console.error("Error stack:", err.stack);
+      inMemoryJobs.set(jobId, {
+        status: "error",
+        error: err.message || String(err),
+      });
+    }
   }
   res.json({ jobId });
 });
 
-router.get('/reports/status/:jobId', (req, res) => {
+router.get("/reports/status/:jobId", (req, res) => {
   const { jobId } = req.params;
   if (inMemoryJobs.has(jobId)) {
     res.json(inMemoryJobs.get(jobId));
     return;
   }
-  res.json({ status: 'queued' });
+  res.json({ status: "queued" });
 });
 
 // Schedule recurring reports (dev: simulate immediate run)
-router.post('/reports/schedule', async (req, res) => {
-  const { cron = '0 8 * * *', format = 'pdf', email } = req.body || {};
+router.post("/reports/schedule", async (req, res) => {
+  const { cron = "0 8 * * *", format = "pdf", email } = req.body || {};
   // In dev, just acknowledge; production would add a repeatable BullMQ job
   res.json({ scheduled: true, cron, format, email });
 });
 
 // List available reports
-router.get('/reports/list', (req, res) => {
+router.get("/reports/list", (req, res) => {
   const dir = req.app.locals.REPORTS_DIR;
   try {
     const names = fs.readdirSync(dir);
@@ -95,19 +146,68 @@ router.get('/reports/list', (req, res) => {
 });
 
 // ML Analyze (mock)
-router.post('/ml/analyze', async (req, res) => {
+router.post("/ml/analyze", async (req, res) => {
   const telemetry = req.body?.points || [];
-  const anomalies = telemetry.filter(p => p.voltage < 210 || p.status === 'CRITICAL').slice(0, 5);
-  const insights = anomalies.map(a => ({
+  const anomalies = telemetry
+    .filter((p) => p.voltage < 210 || p.status === "CRITICAL")
+    .slice(0, 5);
+  const insights = anomalies.map((a) => ({
     title: `Voltage anomaly at ${new Date(a.timestamp).toLocaleTimeString()}`,
-    explanation: 'Sudden sag likely due to transformer overload',
+    explanation: "Sudden sag likely due to transformer overload",
     confidence: 0.8 + Math.random() * 0.15,
     explainers: [
-      'High load variance (~22%) preceding the event',
-      'Ambient temp correlate negative with voltage (proxy)',
-      'Feeder impedance spikes (sensor noise)']
+      "High load variance (~22%) preceding the event",
+      "Ambient temp correlate negative with voltage (proxy)",
+      "Feeder impedance spikes (sensor noise)",
+    ],
   }));
-  res.json({ insights, anomalies, confidence: 0.87, explainers: insights[0]?.explainers || [] });
+  res.json({
+    insights,
+    anomalies,
+    confidence: 0.87,
+    explainers: insights[0]?.explainers || [],
+  });
+});
+
+// User Sync (Imported at top now)
+
+import { sendWelcomeEmail, sendLoginAlert } from "../utils/emailService.js";
+
+// ... existing code ...
+
+// User Sync Route
+router.post("/sync-user", async (req, res) => {
+  console.log("🔥 BACKEND RECEIVED:", req.body);
+  const { uid, email, name } = req.body;
+
+  if (!uid) return res.status(400).send("UID Missing");
+
+  try {
+    // 1. Check if user exists to determine email type
+    const existingUser = await User.findOne({ firebaseUid: uid });
+
+    // 2. Sync User (Upsert)
+    const user = await User.findOneAndUpdate(
+      { firebaseUid: uid },
+      { firebaseUid: uid, email, name },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
+    // 3. Send Notifications (Async - don't block response)
+    if (!existingUser) {
+      console.log("✨ New User Detected! Sending Welcome Email...");
+      sendWelcomeEmail(email, name);
+    } else {
+      console.log("👋 Existing User Login. Sending Alert...");
+      sendLoginAlert(email, name);
+    }
+
+    console.log("✅ Sync Success:", user._id);
+    res.json({ success: true, user });
+  } catch (error) {
+    console.error("❌ CRASH/ERROR in /sync-user:", error);
+    res.status(500).json({ error: error.message || "Internal Server Error" });
+  }
 });
 
 export default router;

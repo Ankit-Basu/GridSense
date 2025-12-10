@@ -20,11 +20,11 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-const CostChart = ({ monthlyData }) => {
+const CostChart = ({ data }) => {
   return (
-    <div style={{ height: '300px', padding: '24px' }}>
+    <div style={{ height: '300px', padding: '24px', width: '100%', minWidth: 0 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={monthlyData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+        <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
           <XAxis 
             dataKey="name" 
@@ -53,12 +53,10 @@ const CostChart = ({ monthlyData }) => {
   );
 };
 
-const CostSummary = ({ utilityRate }) => {
-  // Calculate costs based on utility rate
-  const monthlyUsage = 300;
-  const monthlyCost = monthlyUsage * utilityRate;
-  const dailyCost = monthlyCost / 30;
-  const predictedCost = monthlyCost * 1.05; // 5% increase prediction
+const CostSummary = ({ period, data, utilityRate }) => {
+  const totalCost = data.reduce((sum, d) => sum + d.cost, 0);
+  const dailyCost = period === 'TODAY' ? totalCost : totalCost / 30;
+  const predictedCost = totalCost * 1.05;
 
   return (
     <div style={{ 
@@ -68,8 +66,8 @@ const CostSummary = ({ utilityRate }) => {
       padding: '24px'
     }}>
       <div className="glass-light">
-        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '12px', fontWeight: '500' }}>This Month</div>
-        <div style={{ color: 'var(--text-primary)', fontSize: '28px', fontWeight: '700', marginBottom: '8px' }}>₹{monthlyCost.toFixed(2)}</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '12px', fontWeight: '500' }}>{period === 'TODAY' ? 'Today' : period === 'MONTH' ? 'This Month' : 'This Year'}</div>
+        <div style={{ color: 'var(--text-primary)', fontSize: '28px', fontWeight: '700', marginBottom: '8px' }}>₹{totalCost.toFixed(2)}</div>
         <div style={{ color: '#20e3b2', fontSize: '12px', fontWeight: '500', display: 'flex', alignItems: 'center' }}>
           <span style={{ marginRight: '4px' }}>↓</span> 12% from last month
         </div>
@@ -153,8 +151,9 @@ const Cost = ({ apiKey }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [location, setLocation] = useState(null);
-  const [monthlyData, setMonthlyData] = useState([]);
+  const [chartData, setChartData] = useState([]);
   const [apiStatus, setApiStatus] = useState(null);
+  const [period, setPeriod] = useState('MONTH');
 
   useEffect(() => {}, [apiKey]);
 
@@ -202,19 +201,28 @@ const Cost = ({ apiKey }) => {
 
         setUtilityData(utilityRates);
 
-        // Generate realistic monthly data based on utility rate
-        const generateMonthlyData = () => {
-          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-          const baseUsage = [450, 480, 420, 380, 350, 320]; // kWh
-          
-          return months.map((month, index) => ({
-            name: month,
-            cost: Math.round(baseUsage[index] * utilityRates.residential),
-            usage: baseUsage[index]
-          }));
+        const generateData = (p) => {
+          if (p === 'TODAY') {
+            const hours = Array.from({ length: 24 }, (_, i) => i);
+            const base = 1.2;
+            return hours.map((h) => {
+              const usage = base * (h >= 7 && h <= 21 ? 1.2 : 0.8);
+              return { name: `${String(h).padStart(2, '0')}:00`, cost: Math.round(usage * utilityRates.residential * 100) / 100, usage };
+            });
+          }
+          if (p === 'YEAR') {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const baseUsage = [450, 480, 420, 380, 350, 320, 360, 400, 420, 460, 480, 500];
+            return months.map((m, i) => ({ name: m, cost: Math.round(baseUsage[i] * utilityRates.residential), usage: baseUsage[i] }));
+          }
+          const days = Array.from({ length: 30 }, (_, i) => i + 1);
+          return days.map((d) => {
+            const usage = 28 + Math.random() * 8;
+            return { name: `Day ${d}`, cost: Math.round(usage * utilityRates.residential * 100) / 100, usage };
+          });
         };
 
-        setMonthlyData(generateMonthlyData());
+        setChartData(generateData(period));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -223,7 +231,7 @@ const Cost = ({ apiKey }) => {
     };
 
     fetchUtilityData();
-  }, [apiKey]);
+  }, [apiKey, period]);
   return (
     <div style={{ padding: '32px', background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', minHeight: '100vh' }}>
       <div style={{ marginBottom: '32px' }}>
@@ -252,14 +260,38 @@ const Cost = ({ apiKey }) => {
             Location: {location.latitude.toFixed(2)}°, {location.longitude.toFixed(2)}°
           </p>
         )}
+        {utilityData && (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: '12px',
+            marginTop: '16px'
+          }}>
+            <div className="glass-light" style={{ padding: '12px' }}>
+              <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Renewables</div>
+              <div style={{ color: 'var(--text-primary)', fontSize: 20, fontWeight: 700 }}>{utilityData.renewable_share ?? 0}%</div>
+            </div>
+            <div className="glass-light" style={{ padding: '12px' }}>
+              <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Avg Demand</div>
+              <div style={{ color: 'var(--text-primary)', fontSize: 20, fontWeight: 700 }}>{utilityData.avg_demand_mw ?? 0} MW</div>
+            </div>
+            <div className="glass-light" style={{ padding: '12px' }}>
+              <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Outages</div>
+              <div style={{ color: 'var(--text-primary)', fontSize: 20, fontWeight: 700 }}>{utilityData.avg_outage_minutes ?? 0} min/mo</div>
+            </div>
+            <div className="glass-light" style={{ padding: '12px' }}>
+              <div style={{ color: 'var(--text-secondary)', fontSize: 12 }}>Grid</div>
+              <div style={{ color: 'var(--text-primary)', fontSize: 20, fontWeight: 700 }}>{utilityData.grid_frequency_hz ?? 50} Hz</div>
+            </div>
+          </div>
+        )}
       </div>
       
-      {/* Time Period Selector */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
         <div className="segmented-control">
-          <button>TODAY</button>
-          <button className="active">MONTH</button>
-          <button>YEAR</button>
+          <button className={period === 'TODAY' ? 'active' : ''} onClick={() => setPeriod('TODAY')}>TODAY</button>
+          <button className={period === 'MONTH' ? 'active' : ''} onClick={() => setPeriod('MONTH')}>MONTH</button>
+          <button className={period === 'YEAR' ? 'active' : ''} onClick={() => setPeriod('YEAR')}>YEAR</button>
         </div>
       </div>
       
@@ -277,9 +309,9 @@ const Cost = ({ apiKey }) => {
             alignItems: 'center'
           }}>
             <div className="status-dot"></div>
-            <h2 className="card-title">Monthly Cost Trend</h2>
+            <h2 className="card-title">Cost Trend</h2>
           </div>
-          <CostChart monthlyData={monthlyData} />
+          <CostChart data={chartData} />
         </div>
         
         <div className="glass-card">
@@ -292,7 +324,7 @@ const Cost = ({ apiKey }) => {
             <div className="status-dot"></div>
             <h2 className="card-title">Cost Summary</h2>
           </div>
-          <CostSummary utilityRate={utilityData?.residential || 0.12} />
+          <CostSummary period={period} data={chartData} utilityRate={utilityData?.residential || 0.12} />
         </div>
       </div>
       
