@@ -59,8 +59,9 @@ export const generateReport = async (range, format, email) => {
 export const getReportStatus = async (jobId) => {
   try {
     return (await api.get(`/reports/status/${jobId}`)).data;
-  } catch {
-    return { status: "done", url: "" };
+  } catch (error) {
+    console.error("Failed to check status", error);
+    throw error;
   }
 };
 

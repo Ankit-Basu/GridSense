@@ -65,24 +65,7 @@ export default function Layout({ title, children }) {
             <span className="mr-3 text-base w-5 text-center">💡</span>
             Appliances
           </Link>
-          <Link
-            to="/usage-by-rooms"
-            className={`${linkBaseClass} ${
-              isActive("/usage-by-rooms") ? activeLinkClass : ""
-            }`}
-          >
-            <span className="mr-3 text-base w-5 text-center">🏠</span>
-            Usage by Rooms
-          </Link>
-          <Link
-            to="/emissions"
-            className={`${linkBaseClass} ${
-              isActive("/emissions") ? activeLinkClass : ""
-            }`}
-          >
-            <span className="mr-3 text-base w-5 text-center">☁️</span>
-            Emissions
-          </Link>
+
           <Link
             to="/heatmap"
             className={`${linkBaseClass} ${
@@ -100,6 +83,42 @@ export default function Layout({ title, children }) {
           >
             <span className="mr-3 text-base w-5 text-center">⬇️</span>
             Reports
+          </Link>
+          <Link
+            to="/maintenance"
+            className={`${linkBaseClass} ${
+              isActive("/maintenance") ? activeLinkClass : ""
+            }`}
+          >
+            <span className="mr-3 text-base w-5 text-center">🔧</span>
+            Maintenance
+          </Link>
+          <Link
+            to="/qr-scan"
+            className={`${linkBaseClass} ${
+              isActive("/qr-scan") ? activeLinkClass : ""
+            }`}
+          >
+            <span className="mr-3 text-base w-5 text-center">📷</span>
+            QR Scanner
+          </Link>
+          <Link
+            to="/security"
+            className={`${linkBaseClass} ${
+              isActive("/security") ? activeLinkClass : ""
+            }`}
+          >
+            <span className="mr-3 text-base w-5 text-center">🛡️</span>
+            Security
+          </Link>
+          <Link
+            to="/forecast"
+            className={`${linkBaseClass} ${
+              isActive("/forecast") ? activeLinkClass : ""
+            }`}
+          >
+            <span className="mr-3 text-base w-5 text-center">✨</span>
+            Forecast
           </Link>
           <div className="mt-auto px-5 py-4 border-t border-white/5 flex flex-col gap-4">
             <Link

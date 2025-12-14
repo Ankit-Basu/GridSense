@@ -48,7 +48,11 @@ export default function ReportGenerator() {
   };
 
   const poll = async (id) => {
+    let attempts = 0;
+    const maxAttempts = 20; // 30 seconds max
+
     const timer = setInterval(async () => {
+      attempts++;
       try {
         const s = await getReportStatus(id);
         setStatus(s.status || "queued");
@@ -57,26 +61,38 @@ export default function ReportGenerator() {
         if (s.status === "done") {
           clearInterval(timer);
           setBusy(false);
-          // Auto download
+          // Auto download via link click (more reliable than fetch blob)
           if (s.url) {
-            const res = await fetch(s.url);
-            const blob = await res.blob();
-            saveAs(blob, s.url.split("/").pop());
+            const link = document.createElement("a");
+            link.href = s.url;
+            link.setAttribute("download", s.url.split("/").pop());
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
           }
+        } else if (s.status === "error") {
+          throw new Error(s.error || "Generation failed");
+        }
+
+        if (attempts >= maxAttempts) {
+          throw new Error("Timeout waiting for report");
         }
       } catch (e) {
         clearInterval(timer);
         setBusy(false);
-        setError("Unable to check status");
+        setError(e.message || "Unable to check status");
       }
     }, 1500);
   };
 
-  const download = async () => {
+  const download = () => {
     if (!url) return;
-    const res = await fetch(url);
-    const blob = await res.blob();
-    saveAs(blob, url.split("/").pop());
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", url.split("/").pop());
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (

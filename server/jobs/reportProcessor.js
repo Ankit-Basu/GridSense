@@ -127,22 +127,42 @@ async function buildReport({ range, format, REPORTS_DIR }) {
     doc.fontSize(18).text("City-wise Power Supply Metrics");
     doc.moveDown();
 
+    let currentY = doc.y;
+
     indianCitiesData.forEach((city, index) => {
-      doc.fontSize(12).text(`${index + 1}. ${city.name}`, { underline: true });
-      doc.moveDown(0.3);
+      // Check for page break
+      if (currentY > 700) {
+        doc.addPage();
+        currentY = 50; // Reset Y for new page
+      }
+
+      // City Header
       doc
-        .fontSize(10)
-        .text(`   • Power Demand: ${city.demand.toLocaleString()} MW`);
-      doc.text(`   • Renewable Energy Share: ${city.renewable}%`);
-      doc.text(`   • Average Monthly Outages: ${city.outages} minutes`);
+        .fontSize(12)
+        .fillColor("#000000")
+        .font("Helvetica-Bold")
+        .text(`${index + 1}. ${city.name} Utility Area`, 50, currentY, {
+          underline: true,
+        });
+
+      currentY += 20;
+
+      // Metrics block
+      doc.font("Helvetica").fontSize(10).fillColor("#333333");
+
+      const col1 = 65; // Indent
+      const col2 = 300; // Second column
+
+      const row1Y = currentY;
+      doc.text(`Power Demand: ${city.demand.toLocaleString()} MW`, col1, row1Y);
+      doc.text(`Renewable Share: ${city.renewable}%`, col2, row1Y);
+
+      currentY += 15;
+
+      const row2Y = currentY;
+      doc.text(`Avg Outages: ${city.outages} mins/mo`, col1, row2Y);
 
       // Status indicator
-      const statusColor =
-        city.outages < 30
-          ? "#20e3b2"
-          : city.outages < 45
-          ? "#f59e0b"
-          : "#ef4444";
       const statusText =
         city.outages < 30
           ? "Excellent"
@@ -153,12 +173,14 @@ async function buildReport({ range, format, REPORTS_DIR }) {
           : "Poor";
 
       doc
-        .circle(60, doc.y + 4, 3)
-        .fill(statusColor)
-        .stroke(statusColor);
-      doc.text(`   • Grid Status: ${statusText}`, 70);
-      doc.moveDown();
+        .font("Helvetica-Bold")
+        .text(`Grid Stability: ${statusText}`, col2, row2Y);
+
+      currentY += 30; // Space between cities
     });
+
+    // Update doc.y to match our manual tracking so subsequent text works
+    doc.y = currentY;
 
     doc.moveDown(2);
 

@@ -80,36 +80,40 @@ router.post("/reports/generate", async (req, res) => {
   if (queue) {
     await queue.add("generate", { range, format, email, jobId }, { jobId });
   } else {
-    // Fallback: generate immediately
+    // Fallback: generate immediately (async to avoid blocking response)
     inMemoryJobs.set(jobId, { status: "processing" });
-    try {
-      const reportModule = await import("../jobs/reportProcessor.js");
-      const filePath = await reportModule.generateReportImmediate({
-        range,
-        format,
-        REPORTS_DIR: req.app.locals.REPORTS_DIR,
-      });
-      inMemoryJobs.set(jobId, {
-        status: "done",
-        url: `/reports/${path.basename(filePath)}`,
-      });
 
-      // Send email if provided
-      if (email) {
-        reportModule
-          .sendEmailWithAttachment(email, filePath)
-          .catch(console.error);
+    // Fire and forget logic
+    (async () => {
+      try {
+        const reportModule = await import("../jobs/reportProcessor.js");
+        const filePath = await reportModule.generateReportImmediate({
+          range,
+          format,
+          REPORTS_DIR: req.app.locals.REPORTS_DIR,
+        });
+        inMemoryJobs.set(jobId, {
+          status: "done",
+          url: `/report-files/${path.basename(filePath)}`,
+        });
+
+        // Send email if provided
+        if (email) {
+          reportModule
+            .sendEmailWithAttachment(email, filePath)
+            .catch(console.error);
+        }
+      } catch (err) {
+        console.error("Report generation error details:");
+        console.error("Error name:", err.name);
+        console.error("Error message:", err.message);
+        console.error("Error stack:", err.stack);
+        inMemoryJobs.set(jobId, {
+          status: "error",
+          error: err.message || String(err),
+        });
       }
-    } catch (err) {
-      console.error("Report generation error details:");
-      console.error("Error name:", err.name);
-      console.error("Error message:", err.message);
-      console.error("Error stack:", err.stack);
-      inMemoryJobs.set(jobId, {
-        status: "error",
-        error: err.message || String(err),
-      });
-    }
+    })();
   }
   res.json({ jobId });
 });
@@ -142,6 +146,38 @@ router.get("/reports/list", (req, res) => {
     res.json({ files });
   } catch (e) {
     res.json({ files: [] });
+  }
+});
+
+// DELETE /api/reports/:filename - Delete specific report
+router.delete("/reports/:filename", (req, res) => {
+  const dir = req.app.locals.REPORTS_DIR;
+  const { filename } = req.params;
+  // Basic path traversal protection
+  if (filename.includes("..") || filename.includes("/")) {
+    return res.status(400).json({ error: "Invalid filename" });
+  }
+
+  const filePath = path.join(dir, filename);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+    res.json({ success: true, message: "File deleted" });
+  } else {
+    res.status(404).json({ error: "File not found" });
+  }
+});
+
+// DELETE /api/reports - Delete ALL reports
+router.delete("/reports", (req, res) => {
+  const dir = req.app.locals.REPORTS_DIR;
+  try {
+    const files = fs.readdirSync(dir);
+    for (const file of files) {
+      fs.unlinkSync(path.join(dir, file));
+    }
+    res.json({ success: true, message: "All reports deleted" });
+  } catch (e) {
+    res.status(500).json({ error: "Failed to delete reports" });
   }
 });
 
@@ -203,8 +239,12 @@ router.post("/sync-user", async (req, res) => {
     }
 
     console.log("✅ Sync Success:", user._id);
-    res.json({ success: true, user });
+    res.json({ success: true, user: user.toObject() });
   } catch (error) {
+    if (res.headersSent) {
+      console.error("❌ Error after response sent:", error.message);
+      return;
+    }
     console.error("❌ CRASH/ERROR in /sync-user:", error);
     res.status(500).json({ error: error.message || "Internal Server Error" });
   }

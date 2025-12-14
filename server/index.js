@@ -31,7 +31,7 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
 // Serve static files
-app.use("/reports", express.static(REPORTS_DIR));
+app.use("/report-files", express.static(REPORTS_DIR));
 
 // --- 2. Database Connection ---
 if (MONGODB_URI) {
@@ -51,20 +51,27 @@ const io = new SocketIOServer(server, { cors: { origin: "*" } });
 const telemetryNamespace = io.of("/telemetry");
 
 // --- 4. Redis & Queue (Preserved) ---
+// --- 4. Redis & Queue (Preserved) ---
 let connection;
-try {
-  connection = new Redis(REDIS_URL, {
-    maxRetriesPerRequest: null,
-    retryStrategy: (times) => {
-      if (times > 3) return null;
-      return Math.min(times * 50, 2000);
-    },
-  });
-  connection.on("error", (err) => {
-    console.warn("Redis connection error (handled):", err.message);
-  });
-} catch (e) {
-  connection = null;
+if (process.env.USE_REDIS === "true") {
+  try {
+    connection = new Redis(REDIS_URL, {
+      maxRetriesPerRequest: null,
+      retryStrategy: (times) => {
+        if (times > 3) return null;
+        return Math.min(times * 50, 2000);
+      },
+    });
+    connection.on("error", (err) => {
+      console.warn("Redis connection error (handled):", err.message);
+    });
+  } catch (e) {
+    connection = null;
+  }
+} else {
+  console.log(
+    "ℹ️ Redis disabled (USE_REDIS not set). Using in-memory job processing."
+  );
 }
 
 let reportQueue;
@@ -87,6 +94,70 @@ app.locals.REPORTS_DIR = REPORTS_DIR;
 app.use((req, res, next) => {
   console.log(`[${req.method}] ${req.url}`);
   next();
+});
+
+// --- Ticket System Schema & Routes ---
+const ticketSchema = new mongoose.Schema({
+  assetId: String,
+  issueType: String, // 'Sparking', 'Outage', 'Physical Damage'
+  description: String, // New field for user complaints
+  status: { type: String, default: "Pending" }, // 'Pending', 'Resolved'
+  location: {
+    lat: Number,
+    lng: Number,
+  },
+  timestamp: { type: Date, default: Date.now },
+});
+const Ticket = mongoose.model("Ticket", ticketSchema);
+
+// POST /api/tickets - Create new ticket
+app.post("/api/tickets", async (req, res) => {
+  try {
+    const { assetId, issueType, description, location } = req.body;
+    const ticket = new Ticket({ assetId, issueType, description, location });
+    await ticket.save();
+    console.log("📝 New Ticket Created:", ticket._id);
+    res.status(201).json(ticket);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/tickets - Fetch all tickets
+app.get("/api/tickets", async (req, res) => {
+  try {
+    const tickets = await Ticket.find().sort({ timestamp: -1 });
+    res.json(tickets);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PATCH /api/tickets/:id - Resolve ticket
+app.patch("/api/tickets/:id", async (req, res) => {
+  try {
+    const { status } = req.body;
+    const ticket = await Ticket.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+    console.log(`✅ Ticket ${req.params.id} Resolved`);
+    res.json(ticket);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/tickets/:id - Delete ticket
+app.delete("/api/tickets/:id", async (req, res) => {
+  try {
+    await Ticket.findByIdAndDelete(req.params.id);
+    console.log(`🗑️ Ticket ${req.params.id} Deleted`);
+    res.json({ message: "Ticket deleted" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.use("/api", apiRouter);
