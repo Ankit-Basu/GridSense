@@ -23,6 +23,7 @@ import AnomalyDetection from "./pages/AnomalyDetection";
 import EnergyForecast from "./pages/EnergyForecast";
 import MaintenanceMap from "./pages/MaintenanceMap";
 import QRScanner from "./pages/QRScanner";
+import PaymentSuccess from "./pages/PaymentSuccess";
 import "./index.css";
 
 // API Keys from environment variables
@@ -127,6 +128,7 @@ export default function App() {
             </Layout>
           }
         />
+        <Route path="/payment-success" element={<PaymentSuccess />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Router>

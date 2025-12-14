@@ -13,11 +13,34 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
 
+  const syncUser = async (user, name = null) => {
+    try {
+      console.log("🚀 Syncing user to backend:", user.uid);
+      const response = await fetch("http://localhost:5000/api/sync-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uid: user.uid,
+          email: user.email,
+          name: name || user.displayName || "User",
+        }),
+      });
+      if (!response.ok) console.warn("Sync failed:", await response.text());
+    } catch (err) {
+      console.error("Backend Sync Error:", err);
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     try {
-      await signInWithEmailAndPassword(auth, form.email, form.password);
+      const { user } = await signInWithEmailAndPassword(
+        auth,
+        form.email,
+        form.password
+      );
+      await syncUser(user);
       navigate("/dashboard");
     } catch (err) {
       setError("Failed to login. Please check your credentials.");
@@ -27,35 +50,8 @@ export default function Login() {
 
   const handleGoogleLogin = async () => {
     try {
-      console.log("Step 1: Starting Google Login...");
       const result = await signInWithPopup(auth, googleProvider);
-      console.log("Step 2: Firebase Success! UID:", result.user.uid);
-
-      // Sync to MongoDB
-      try {
-        console.log("🚀 FRONTEND SENDING UID:", result.user.uid);
-        const response = await fetch("http://localhost:5000/api/sync-user", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            uid: result.user.uid,
-            email: result.user.email,
-            name: result.user.displayName,
-          }),
-        });
-
-        console.log("Step 4: Backend responded with status:", response.status);
-        const data = await response.json();
-        console.log("Step 5: Backend Response Body:", data);
-
-        if (!response.ok) {
-          throw new Error(data.error || "Backend error");
-        }
-      } catch (err) {
-        console.error("❌ BACKEND SYNC ERROR:", err);
-        // We continue anyway so the user can at least use the app
-      }
-
+      await syncUser(result.user);
       navigate("/dashboard");
     } catch (err) {
       setError("Google Sign-In failed.");

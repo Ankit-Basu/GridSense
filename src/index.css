@@ -61,6 +61,11 @@ body {
   @apply !z-[1001] relative;
 }
 
+/* Fix for Recharts width/height warning */
+.recharts-responsive-container {
+  min-height: 200px; /* Fallback height */
+}
+
 /* App container */
 .app-main {
   @apply flex flex-col min-h-screen;

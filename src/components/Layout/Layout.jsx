@@ -1,12 +1,15 @@
 import { format } from "date-fns";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import React, { useState } from "react";
+import PricingModal from "../PricingModal";
 
 export default function Layout({ title, children }) {
   const today = format(new Date(), "MMMM, do yyyy");
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, currentUser } = useAuth();
+  const [showPricing, setShowPricing] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -24,6 +27,9 @@ export default function Layout({ title, children }) {
 
   return (
     <div className="flex flex-col md:flex-row h-screen bg-slate-900 bg-gradient-to-br from-slate-900 to-slate-800">
+      {/* Pricing Modal */}
+      {showPricing && <PricingModal onClose={() => setShowPricing(false)} />}
+      
       <aside className="w-full md:w-[240px] h-auto md:h-full bg-slate-800/40 backdrop-blur-md border-b md:border-b-0 md:border-r border-white/10 flex flex-col relative shadow-lg z-10">
         <div className="p-5 md:p-6 border-b border-white/10 flex justify-center md:justify-start">
           <Link to="/" className="logo">
@@ -153,7 +159,17 @@ export default function Layout({ title, children }) {
           <h1 className="text-white text-2xl md:text-[28px] font-semibold m-0 tracking-tight">
             {title}
           </h1>
-          <div className="text-white/70 text-sm font-medium">{today}</div>
+          <div className="flex items-center gap-4">
+             {!currentUser?.isPremium && (
+               <button 
+                 onClick={() => setShowPricing(true)}
+                 className="hidden md:flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-black text-xs font-bold uppercase tracking-wider rounded-full shadow-[0_0_15px_rgba(251,191,36,0.3)] transition-all transform hover:scale-105"
+               >
+                 <i className="fas fa-crown"></i> Upgrade Plan
+               </button>
+             )}
+             <div className="text-white/70 text-sm font-medium">{today}</div>
+          </div>
         </header>
         <section className="flex-1 overflow-y-auto bg-slate-900">
           {children}

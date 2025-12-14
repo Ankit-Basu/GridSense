@@ -250,4 +250,81 @@ router.post("/sync-user", async (req, res) => {
   }
 });
 
+// --- Stripe Payment Integration ---
+import Stripe from "stripe";
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2024-12-18.acacia",
+});
+
+router.post("/create-checkout-session", async (req, res) => {
+  const { userId } = req.body;
+  try {
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price_data: {
+            currency: "inr",
+            product_data: {
+              name: "GridSense Premium Plan",
+              description: "Unlock Anomaly Detection & AI Forecasting",
+            },
+            unit_amount: 49900, // ₹499.00
+          },
+          quantity: 1,
+        },
+      ],
+      mode: "payment", // or 'subscription' if using recurring
+      success_url: `http://localhost:5173/payment-success?session_id={CHECKOUT_SESSION_ID}&userId=${userId}`,
+      cancel_url: `http://localhost:5173/`,
+      metadata: {
+        userId: userId,
+      },
+    });
+
+    res.json({ id: session.id, url: session.url });
+  } catch (error) {
+    console.error("Stripe Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post("/verify-payment", async (req, res) => {
+  const { sessionId } = req.body;
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status === "paid") {
+      // Payment successful, upgrade user
+      const userId = session.metadata.userId; // Secure way to track user
+
+      // Update DB
+      // We need to find by _id or firebaseUid depending on what 'userId' is passed.
+      // Assuming frontend passes firebaseUid for consistency with existing Auth.
+      // But let's check what 'userId' usually implies in this codebase.
+      // In sync-user it uses firebaseUid.
+
+      await User.findOneAndUpdate({ firebaseUid: userId }, { isPremium: true });
+
+      res.json({ success: true, isPremium: true });
+    } else {
+      res.json({ success: false });
+    }
+  } catch (error) {
+    console.error("Verify Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/user/:uid - Fetch user profile without side effects
+router.get("/user/:uid", async (req, res) => {
+  try {
+    const user = await User.findOne({ firebaseUid: req.params.uid });
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

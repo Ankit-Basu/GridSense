@@ -4,6 +4,7 @@ const userSchema = new mongoose.Schema({
   firebaseUid: { type: String, required: true, unique: true },
   name: { type: String },
   email: { type: String },
+  isPremium: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
 });
 
