@@ -181,12 +181,11 @@ python app.py
 <div align="center">
   
   <br />
-  <hr />
   <br />
   
   ## 👨‍💻 Conceptualized & Developed By
   
-  # **Ankit Basu**
+  # *Ankit Basu*
   *Full Stack Developer | Creative Technologist | AI Engineer*
 
   <br />
@@ -194,7 +193,7 @@ python app.py
 ### 🌐 **Connect With Me**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Ankit%20Basu-181717?style=for-the-badge&logo=github)](https://github.com/ankit-basu)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ankit-basu)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/ankit-basu-4a6774297/)
 
   <br />
   
