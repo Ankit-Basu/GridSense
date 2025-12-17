@@ -25,7 +25,7 @@
     <a href="#-key-features">Key Features</a> •
     <a href="#-folder-structure">Architecture</a> •
     <a href="#-tech-stack">Tech Stack</a> •
-    <a href="#%EF%B8%8F-installation--setup">Installation</a>
+    <a href="#-installation--setup">Installation</a>
   </p>
 
 </div>
