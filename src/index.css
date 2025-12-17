@@ -14,7 +14,9 @@
 }
 
 body {
-  @apply bg-slate-900 text-[--color-text-primary] font-sans m-0;
+  @apply text-[--color-text-primary] font-sans m-0;
+  background: linear-gradient(to bottom right, #0f172a, #1e293b);
+  background-attachment: fixed;
 }
 
 #root {

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const COMPONENT_LOGS = [
   { type: "INFO", message: "PNL_MAIN_01: Phase A voltage stable at 230.1V." },
@@ -25,7 +27,7 @@ const COMPONENT_LOGS = [
   },
 ];
 
-const GridControlPanel = ({ addLog }) => {
+const GridControlPanel = ({ addLog, navigate, currentUser }) => {
   const [gridLoad, setGridLoad] = useState(64);
   const [mainFeeder, setMainFeeder] = useState(true);
   const [backupBattery, setBackupBattery] = useState(false);
@@ -116,7 +118,25 @@ const GridControlPanel = ({ addLog }) => {
       </div>
 
       {/* Emergency Scram */}
-      <div className="mt-auto pt-6 border-t border-gray-800 border-dashed z-10">
+      <div className="mt-auto pt-6 border-t border-gray-800 border-dashed z-10 flex flex-col gap-4">
+        <button
+          onClick={() => {
+            if (currentUser) {
+              navigate("/dashboard/xray-twin");
+            } else {
+              alert(
+                "⚠️ Access Denied: Authorized Personnel Only. Please Login."
+              );
+              navigate("/login");
+            }
+          }}
+          className="w-full bg-cyan-500/10 hover:bg-cyan-500/20 active:scale-[0.98] text-cyan-400 font-bold py-3 rounded border border-cyan-500/50 transition-all uppercase tracking-wider relative overflow-hidden group flex items-center justify-center gap-2"
+        >
+          <i className="fas fa-cube text-lg"></i>
+          <span className="relative z-10">ENTER LIVE SIMULATION</span>
+          <div className="absolute inset-0 bg-cyan-500/5 group-hover:bg-cyan-500/10 transition-colors"></div>
+        </button>
+
         <button
           onClick={handleScram}
           className="w-full bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white font-bold py-4 rounded shadow-[0_0_15px_rgba(220,38,38,0.4)] border-b-4 border-red-800 transition-all uppercase tracking-wider relative overflow-hidden group"
@@ -210,6 +230,9 @@ const LiveEventTerminal = () => {
     return "text-green-500";
   };
 
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
+
   return (
     <div className="h-full w-full flex font-mono text-sm relative bg-transparent">
       {/* Internal Divider */}
@@ -259,7 +282,11 @@ const LiveEventTerminal = () => {
 
       {/* Right Column: Control Panel */}
       <div className="w-1/3 min-w-[320px] pt-8 bg-[#0c0c0c] relative">
-        <GridControlPanel addLog={addLog} />
+        <GridControlPanel
+          addLog={addLog}
+          navigate={navigate}
+          currentUser={currentUser}
+        />
       </div>
 
       {/* Global Scanline overlay */}

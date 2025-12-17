@@ -26,10 +26,10 @@ export default function Layout({ title, children }) {
     "text-white bg-slate-600/40 after:content-[''] after:absolute after:right-0 md:after:top-1/2 md:after:-translate-y-1/2 after:w-full md:after:w-[3px] after:h-[3px] md:after:h-5 after:bottom-0 md:after:bottom-auto after:bg-gradient-to-b after:from-[--color-accent] after:to-[#20e3b2]/60 after:rounded-sm after:shadow-[0_0_8px_rgba(32,227,178,0.4)]";
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-900 bg-gradient-to-br from-slate-900 to-slate-800">
+    <div className="flex flex-col md:flex-row fixed inset-0 overflow-hidden bg-slate-900 bg-gradient-to-br from-slate-900 to-slate-800">
       {/* Pricing Modal */}
       {showPricing && <PricingModal onClose={() => setShowPricing(false)} />}
-      
+
       <aside className="w-full md:w-[240px] h-auto md:h-full bg-slate-800/40 backdrop-blur-md border-b md:border-b-0 md:border-r border-white/10 flex flex-col relative shadow-lg z-10">
         <div className="p-5 md:p-6 border-b border-white/10 flex justify-center md:justify-start">
           <Link to="/" className="logo">
@@ -43,7 +43,7 @@ export default function Layout({ title, children }) {
             </div>
           </Link>
         </div>
-        <nav className="flex md:flex-col flex-1 overflow-x-auto md:overflow-visible p-0 md:py-5">
+        <nav className="flex md:flex-col flex-1 overflow-x-auto md:overflow-y-auto p-0 md:py-5">
           <Link
             to="/dashboard"
             className={`${linkBaseClass} ${
@@ -126,7 +126,16 @@ export default function Layout({ title, children }) {
             <span className="mr-3 text-base w-5 text-center">✨</span>
             Forecast
           </Link>
-          <div className="mt-auto px-5 py-4 border-t border-white/5 flex flex-col gap-4">
+          <Link
+            to="/dashboard/xray-twin"
+            className={`${linkBaseClass} ${
+              isActive("/dashboard/xray-twin") ? activeLinkClass : ""
+            }`}
+          >
+            <span className="mr-3 text-base w-5 text-center">🧊</span>
+            Digital Twin
+          </Link>
+          <div className="mt-auto px-5 py-4 border-t border-white/5 flex flex-col gap-4 mb-16">
             <Link
               to="/"
               className="flex items-center text-xs font-mono text-white/50 hover:text-[#00F5FF] transition-colors group justify-center md:justify-start"
@@ -151,6 +160,21 @@ export default function Layout({ title, children }) {
               <i className="fas fa-sign-out-alt transform group-hover:-translate-x-1 transition-transform"></i>
               LOGOUT
             </button>
+
+            {/* System Watermark */}
+            <div className="pt-6 mt-2 border-t border-white/5 text-center opacity-70 hover:opacity-100 transition-opacity">
+              <div className="flex justify-center gap-3 mb-2">
+                <i className="fab fa-github text-xs"></i>
+                <i className="fab fa-twitter text-xs"></i>
+                <i className="fas fa-globe text-xs"></i>
+              </div>
+              <p className="text-[10px] font-mono tracking-widest text-cyan-400 mb-1">
+                GRIDSENSE OS v2.4.0
+              </p>
+              <p className="text-[10px] text-slate-400">
+                © 2025 Neural Systems Inc.
+              </p>
+            </div>
           </div>
         </nav>
       </aside>
@@ -160,18 +184,18 @@ export default function Layout({ title, children }) {
             {title}
           </h1>
           <div className="flex items-center gap-4">
-             {!currentUser?.isPremium && (
-               <button 
-                 onClick={() => setShowPricing(true)}
-                 className="hidden md:flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-black text-xs font-bold uppercase tracking-wider rounded-full shadow-[0_0_15px_rgba(251,191,36,0.3)] transition-all transform hover:scale-105"
-               >
-                 <i className="fas fa-crown"></i> Upgrade Plan
-               </button>
-             )}
-             <div className="text-white/70 text-sm font-medium">{today}</div>
+            {!currentUser?.isPremium && (
+              <button
+                onClick={() => setShowPricing(true)}
+                className="hidden md:flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-black text-xs font-bold uppercase tracking-wider rounded-full shadow-[0_0_15px_rgba(251,191,36,0.3)] transition-all transform hover:scale-105"
+              >
+                <i className="fas fa-crown"></i> Upgrade Plan
+              </button>
+            )}
+            <div className="text-white/70 text-sm font-medium">{today}</div>
           </div>
         </header>
-        <section className="flex-1 overflow-y-auto bg-slate-900">
+        <section className="flex-1 overflow-y-auto relative">
           {children}
         </section>
       </main>

@@ -679,7 +679,7 @@ const DashboardContent = () => {
   ];
 
   return (
-    <div className="p-8 bg-slate-900 min-h-screen">
+    <div className="p-8 bg-transparent min-h-full pb-20">
       {/* Time Range Selector */}
       <div className="mb-7 flex items-center">
         <div className="flex gap-1 bg-[#1e3a5f]/30 p-1 rounded-3xl border border-white/10">

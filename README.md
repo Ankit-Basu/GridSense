@@ -1,128 +1,127 @@
-# ⚡ GridSense Power Supply Dashboard
+<div align="center">
 
-GridSense is a futuristic, immersive power supply monitoring dashboard designed for visualizing real-time grid telemetry, asset status, and energy analytics. It bridges the gap between physical infrastructure and digital twins using high-fidelity 3D models, AI-driven forecasting, and interactive data visualization.
+  <img src="./pictures/3d gif.gif" alt="GridSense Hero" width="100%" style="border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
 
-## 🌟 Key Features
+  <br />
+  <br />
 
-### 🖥️ Immersive 3D Experience
+# ⚡ G R I D S E N S E
 
-- **Parallax Hero Section**: Full-screen 3D background layout using `react-three-fiber` and `drei`.
-- **Digital Twin Integration**: Live monitoring of physical assets (Substations, Electrical Panels) with real-time 3D visualization.
-- **Interactive Models**: Rotate, zoom, and inspect assets like the 'Electrical Panel 01' and 'Grid Facility'.
+### _The Future of Intelligent Energy Management_
 
-### 🔮 AI & Machine Learning
-- **Anomaly Detection**:
-  - Real-time Z-Score analysis to detect power abnormalties (e.g., theft, leakage).
-  - Python Flask Microservice (`ML-Server`) integration.
-  - Interactive "Simulate Anomaly" tests.
-- **Smart Energy Forecast**:
-  - **Hybrid AI Model**: ARIMA-LSTM logic simulation for 30-day usage predictions.
-  - **Dynamic Recommendations**: AI-generated tips to shift load and save costs (e.g., shift 15% to off-peak).
-  - **Tiered Pricing (INR)**: Realistic bill calculation based on Indian electricity slabs (₹).
-  - **Confidence Intervals**: Visual uncertainty bounds on forecast graphs.
+  <p align="center">
+    <a href="#-features">Features</a> •
+    <a href="#-tech-stack">Tech Stack</a> •
+    <a href="#-installation">Installation</a> •
+    <a href="#-about-the-creator">About the Creator</a>
+  </p>
 
-### 🛠️ Maintenance & Operations
-- **QR Code Ticketing**:
-  - Scan physical asset QR codes to log maintenance tickets.
-  - Geo-tagged ticket submission (Latitude/Longitude).
-- **Interactive Map**:
-  - View all active tickets on a `React-Leaflet` map.
-  - Delete resolved tickets directly from the UI.
-- **Reporting System**:
-  - **PDF Generation**: Auto-generate professional monthly reports (Black & White corporate style).
-  - **Email Dispatch**: Send reports via Nodemailer with attachments.
-  - **Management**: View, download, and delete generated reports.
+---
 
-### 🔐 Robust Architecture
-- **Hybrid Auth**: Powered by **Firebase Auth** (Google/Email) and synced with **MongoDB** for persistent user profiles.
-- **Role-Based Access**: Protected routes ensuring unauthorized users cannot access sensitive telemetry.
-- **Automated Alerts**: Email notifications for new logins and generated reports.
+### 🚀 **Made by Ankit Basu** 🚀
 
-## 🛠️ Tech Stack
+---
 
-- **Frontend**: React, Vite, Tailwind CSS, Three.js (@react-three/fiber), Recharts, React-Leaflet.
-- **Backend (Main)**: Node.js, Express, MongoDB (Keys/Tickets/Users), Nodemailer.
-- **Backend (ML)**: Python, Flask, Pandas, Scikit-Learn (Isolation Forest), NumPy.
-- **Database**: MongoDB Atlas + Firebase Auth.
-- **DevOps**: Vercel/Render ready, Vite Proxy configuration.
+  <br />
 
-## 🚀 Getting Started
+</div>
 
-### 1. Prerequisites
+## 🌌 Overview
 
-- Node.js (v18+)
-- Python 3.9+ (for ML Server)
-- MongoDB Atlas Cluster
-- Firebase Project
-- Gmail Account (for SMTP)
+**GridSense** is a next-generation Smart Grid Digital Twin platform. It bridges the gap between physical energy infrastructure and digital intelligence using immersive 3D visualization, AI-driven forecasting, and real-time IoT monitoring.
 
-### 2. Installation
+---
+
+## 🔮 Immersive 3D Experience
+
+Experience the power grid like never before with WebGL-powered parallax effects and interactive 3D environments.
+
+<div align="center">
+  <img src="./pictures/3d_digital_twin.png" width="100%" alt="3D Digital Twin" />
+</div>
+
+---
+
+## 🧠 Dashboard & Digital Twin
+
+Monitor real-time metrics through a glassmorphism-styled dashboard. The **X-Ray Digital Twin** allows you to inspect internal components of transformers and electrical panels in real-time.
+
+<div align="center">
+  <img src="./pictures/digital_twin gif.gif" width="100%" alt="Digital Twin Animation" />
+</div>
+
+<br />
+
+|                 **Command Center**                  |               **Heatmap Analysis**                |
+| :-------------------------------------------------: | :-----------------------------------------------: |
+| <img src="./pictures/dashboard.png" width="100%" /> | <img src="./pictures/heatmap.png" width="100%" /> |
+|            _Real-time status monitoring_            |          _Energy density visualization_           |
+
+---
+
+## 💰 Cost Intelligence & AI Forecasting
+
+Leverage machine learning to predict energy costs and consumption trends.
+
+|               **Cost Analysis**                |                   **AI Forecasting**                    |
+| :--------------------------------------------: | :-----------------------------------------------------: |
+| <img src="./pictures/cost.png" width="100%" /> | <img src="./pictures/cost_forecast.png" width="100%" /> |
+|      _Expense breaking down by category_       |     _Predictive modeling with confidence intervals_     |
+
+---
+
+## 🛡️ Security & Field Operations
+
+Advanced anomaly detection protects against cyber-physical threats, while the QR scanner enables seamless field maintenance.
+
+<div align="center">
+  <img src="./pictures/anomaly_detection.png" width="80%" alt="Anomaly Detection" />
+  <br /><br />
+</div>
+
+|                    **QR Field Scanner**                    |                    **Maintenance Map**                    |
+| :--------------------------------------------------------: | :-------------------------------------------------------: |
+| <img src="./pictures/qr_field_scanner.png" width="100%" /> | <img src="./pictures/Maintenance Map.png" width="100%" /> |
+
+---
+
+## 💻 Tech Stack
+
+- **Frontend**: React.js, Tailwind CSS, Three.js (Fiber/Drei)
+- **Backend**: Node.js, Express
+- **AI/ML**: Python, Flask, Pandas, Scikit-Learn
+- **Database**: MongoDB, Firebase Auth
+- **Payments**: Stripe API
+
+---
+
+## 🛠️ Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/Ankit-Basu/GridSense.git
-cd GridSense
+git clone https://github.com/ankit-basu/gridsense.git
 
-# Install Frontend/Backend dependencies
+# Install Dependencies
 npm install
 
-# Install ML Server dependencies
-cd ml-server
-pip install -r requirements.txt
-cd ..
-```
-
-### 3. Environment Configuration
-
-Create a `.env` file in the root directory:
-
-```env
-# Frontend Keys (Vite)
-VITE_FIREBASE_API_KEY=your_firebase_key
-VITE_NREL_API_KEY=your_nrel_key
-VITE_API_URL=http://localhost:5000/api
-
-# Backend Keys
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-
-# Email Configuration (Nodemailer)
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-
-# Redis (Optional)
-# USE_REDIS=true
-# REDIS_URL=...
-```
-
-### 4. Running the App
-
-The project requires three terminals to run fully:
-
-**Terminal 1: Frontend (Vite)**
-```bash
+# Start the Development Server
 npm run dev
 ```
 
-**Terminal 2: Main Server (Node)**
-```bash
-npm run server
-```
+---
 
-**Terminal 3: ML Server (Python)**
-```bash
-cd ml-server
-python app.py
-```
+<div align="center">
 
-Visit `http://localhost:5173` to verify the application.
+## 👨‍💻 About the Creator
 
-## 🤝 Contributing
+This entire project, from concept to code, 3D design to AI implementation, was meticulously crafted by:
 
-Contributions are welcome! Please fork the repository and submit a pull request.
+# **Ankit Basu**
 
-## 📄 License
+_Full Stack Developer | AI Engineer | 3D Artist_
 
-MIT License.
+  <br />
+  
+  © 2025 Made by Ankit Basu. All Rights Reserved.
+
+</div>

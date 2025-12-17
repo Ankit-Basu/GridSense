@@ -102,7 +102,7 @@ export default function AnomalyDetection() {
 
   return (
     <PremiumGuard>
-      <div className="p-6 md:p-8 min-h-full bg-[#050b14] text-gray-200 font-sans relative overflow-hidden">
+      <div className="p-6 md:p-8 min-h-full bg-transparent text-gray-200 font-sans relative overflow-hidden pb-20">
         {/* Background Grid Effect */}
         <div
           className="absolute inset-0 pointer-events-none"

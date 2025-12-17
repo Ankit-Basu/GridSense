@@ -24,6 +24,7 @@ import EnergyForecast from "./pages/EnergyForecast";
 import MaintenanceMap from "./pages/MaintenanceMap";
 import QRScanner from "./pages/QRScanner";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import XRayTwin from "./pages/XRayTwin";
 import "./index.css";
 
 // API Keys from environment variables
@@ -125,6 +126,14 @@ export default function App() {
           element={
             <Layout title="AI Predictive Analytics">
               <EnergyForecast />
+            </Layout>
+          }
+        />
+        <Route
+          path="/dashboard/xray-twin"
+          element={
+            <Layout title="Digital Twin Status">
+              <XRayTwin />
             </Layout>
           }
         />

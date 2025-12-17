@@ -77,7 +77,7 @@ export default function EnergyForecast() {
 
   return (
     <PremiumGuard>
-      <div className="p-6 md:p-8 min-h-full bg-[#080c14] text-gray-200 font-sans relative overflow-hidden">
+      <div className="p-6 md:p-8 min-h-full bg-transparent text-gray-200 font-sans relative overflow-hidden pb-20">
         {/* Ambient Glows */}
         <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[120px] pointer-events-none"></div>
