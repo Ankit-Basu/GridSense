@@ -23,18 +23,12 @@
 
   <p align="center">
     <a href="#-key-features">Key Features</a> •
-    <a href="#-technical-architecture">Architecture</a> •
+    <a href="#-folder-structure">Architecture</a> •
     <a href="#-tech-stack">Tech Stack</a> •
-    <a href="#-installation">Installation</a>
+    <a href="#%EF%B8%8F-installation--setup">Installation</a>
   </p>
 
 </div>
-
----
-
-## 🌌 Overview
-
-**GridSense** is a state-of-the-art **Energy Management System (EMS)** designed to modernize electrical infrastructure. It seamlessly bridges the physical and digital worlds using **WebGL-powered Digital Twins**, **AI-driven Predictive Analytics**, and **IoT Real-time Monitoring**. This platform empowers grid operators to visualize, analyze, and optimize energy distribution with unprecedented clarity.
 
 ---
 
@@ -192,8 +186,6 @@ python app.py
   
   ## 👨‍💻 Conceptualized & Developed By
   
-  This project is a solo engineering effort, demonstrating full-stack proficiency from 3D graphics to Machine Learning pipelines.
-  
   # **Ankit Basu**
   *Full Stack Developer | Creative Technologist | AI Engineer*
 
@@ -203,8 +195,6 @@ python app.py
 
 [![GitHub](https://img.shields.io/badge/GitHub-Ankit%20Basu-181717?style=for-the-badge&logo=github)](https://github.com/ankit-basu)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ankit-basu)
-
-**[linkedin.com/in/ankit-basu](https://linkedin.com/in/ankit-basu)**
 
   <br />
   
