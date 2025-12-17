@@ -1,10 +1,8 @@
 <div align="center">
 
-  <img src="./pictures/gridsense_logo.png" alt="GridSense Logo" width="140px" />
+  <img src="./pictures/gridsense_logo.png" alt="GridSense Logo" width="350px" />
   
   <br />
-
-# ⚡ G R I D S E N S E
 
 ### _The Ultimate Cyber-Physical Smart Grid Digital Twin_
 
@@ -198,12 +196,16 @@ python app.py
   
   # **Ankit Basu**
   *Full Stack Developer | Creative Technologist | AI Engineer*
-  
+
   <br />
-  
-  [![GitHub](https://img.shields.io/badge/GitHub-Ankit%20Basu-181717?style=for-the-badge&logo=github)](https://github.com/ankit-basu)
-  [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ankit-basu)
-  
+
+### 🌐 **Connect With Me**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Ankit%20Basu-181717?style=for-the-badge&logo=github)](https://github.com/ankit-basu)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/ankit-basu)
+
+**[linkedin.com/in/ankit-basu](https://linkedin.com/in/ankit-basu)**
+
   <br />
   
   © 2025 Made by Ankit Basu. All Rights Reserved.
