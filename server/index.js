@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import http from "http";
 import cors from "cors";
@@ -8,9 +9,6 @@ import path from "path";
 import fs from "fs";
 import apiRouter from "./routes/api.js";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 const REDIS_URL =
